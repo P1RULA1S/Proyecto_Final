@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel | Bazar Luiggi</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Librerías para exportación -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body class="admin-body">
+
+    <div id="admin-login-screen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#1a202c; z-index:5000; display:flex; align-items:center; justify-content:center;">
+        <div style="background:white; padding:40px; border-radius:15px; text-align:center; width:350px;">
+            <h2 style="color:#881337; margin-bottom:20px;">ADMINISTRACIÓN</h2>
+            <input type="text" id="adm-user" placeholder="Usuario" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:5px;">
+            <input type="password" id="adm-pass" placeholder="Contraseña" style="width:100%; padding:10px; margin-bottom:20px; border:1px solid #ccc; border-radius:5px;">
+            <button class="btn" style="background:#881337; width:100%;" onclick="adm.login()">Acceder</button>
+            <p style="margin-top:10px;"><a href="index.html" style="font-size:12px; color:#555;">← Volver a Tienda</a></p>
+        </div>
+    </div>
+
+    <div id="admin-content" style="display:none;">
+        <div class="admin-nav" style="display:flex; justify-content:space-between; align-items:center; padding:15px 30px; color:white; background:#881337;">
+            <h3>Bazar Luiggi <span style="font-weight:300; font-size:14px;">| Panel de Control</span></h3>
+            <div style="display:flex; gap:10px;">
+                <button onclick="adm.verVista('pedidos')" style="background:transparent; border:1px solid white; color:white; padding:8px 15px; border-radius:20px; cursor:pointer;">📦 Pedidos</button>
+                <button onclick="adm.verVista('inventario')" style="background:transparent; border:1px solid white; color:white; padding:8px 15px; border-radius:20px; cursor:pointer;">🛒 Inventario</button>
+                <button onclick="adm.verVista('venta-rapida')" style="background:transparent; border:1px solid white; color:white; padding:8px 15px; border-radius:20px; cursor:pointer;">💳 Venta Rápida</button>
+                <button onclick="adm.verVista('reportes')" style="background:transparent; border:1px solid white; color:white; padding:8px 15px; border-radius:20px; cursor:pointer;">📊 Reportes</button>
+                <button onclick="location.reload()" style="margin-left:10px; background:none; border:none; color:white; cursor:pointer; font-size:16px;">🚪</button>
+            </div>
+        </div>
+
+        <div class="container" style="padding-top:40px;">
+            
+            <div id="view-pedidos">
+                <h2 style="color:#881337; margin-bottom:20px;">Pedidos Recientes</h2>
+                <div id="orders-list"></div>
+            </div>
+
+            <div id="view-inventario" style="display:none;">
+                <h2 style="color:#881337; margin-bottom:20px;">📦 Gestión de Inventario</h2>
+                
+                <div style="background:white; border-radius:10px; padding:20px; margin-bottom:30px; box-shadow:0 1px 3px rgba(0,0,0,0.2);">
+                    <h3 style="color:#1f2937; margin-top:0;">➕ Agregar Nuevo Producto</h3>
+                    <form id="form-producto" style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:15px;">
+                        <input type="text" id="inv-nombre" placeholder="Nombre del producto" required style="padding:10px; border:1px solid #ccc; border-radius:5px;">
+                        <input type="number" id="inv-precio" placeholder="Precio ($)" step="0.01" min="0.01" required style="padding:10px; border:1px solid #ccc; border-radius:5px;">
+                        <input type="number" id="inv-stock" placeholder="Stock (cantidad)" min="1" required style="padding:10px; border:1px solid #ccc; border-radius:5px;">
+                        <select id="inv-categoria" required style="padding:10px; border:1px solid #ccc; border-radius:5px;">
+                            <option value="">-- Seleccionar Categoría --</option>
+                            <option value="Papelería">📝 Papelería</option>
+                            <option value="Bazar">🎁 Bazar</option>
+                            <option value="Aseo">🧼 Aseo/Higiene</option>
+                            <option value="Cosméticos">💄 Cosméticos</option>
+                            <option value="General">📦 General</option>
+                        </select>
+                        <div style="grid-column:1/3;">
+                            <label style="display:block; margin-bottom:8px; font-weight:600; color:#374151;">🖼️ Imagen del Producto</label>
+                            <input type="file" id="inv-imagen" accept="image/*" style="padding:8px; border:1px solid #ccc; border-radius:5px; width:100%;">
+                            <small style="color:#6b7280; display:block; margin-top:5px;">Formatos: JPG, PNG, GIF</small>
+                        </div>
+                    </form>
+                    <button onclick="adm.agregarProducto()" style="background:#881337; color:white; padding:12px 20px; border:none; border-radius:5px; cursor:pointer; font-weight:600; width:100%; font-size:14px;">💾 Guardar Producto</button>
+                </div>
+
+                <h3 style="color:#1f2937; margin-bottom:15px;">📦 Productos Registrados</h3>
+                <div id="inventory-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:20px;"></div>
+            </div>
+
+            <div id="view-venta-rapida" style="display:none;">
+                <h2 style="color:#881337; margin-bottom:20px;">💳 Registro de Venta Rápida (Local)</h2>
+                
+                <div style="background:white; border-radius:10px; padding:30px; max-width:500px; box-shadow:0 1px 3px rgba(0,0,0,0.2);">
+                    <div style="margin-bottom:20px;">
+                        <label style="display:block; margin-bottom:10px; font-weight:600; color:#374151;">Seleccionar Categoría</label>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
+                            <button onclick="document.getElementById('venta-rubro').value='Papelería'; this.style.background='#881337'; this.style.color='white'; document.querySelectorAll('.btn-rubro').forEach(b => {if(b !== this) {b.style.background='#f3f4f6'; b.style.color='#374151';}});" class="btn-rubro" style="padding:12px; background:#f3f4f6; color:#374151; border:none; border-radius:5px; cursor:pointer; font-weight:600;">📝 Papelería</button>
+                            <button onclick="document.getElementById('venta-rubro').value='Bazar'; this.style.background='#881337'; this.style.color='white'; document.querySelectorAll('.btn-rubro').forEach(b => {if(b !== this) {b.style.background='#f3f4f6'; b.style.color='#374151';}});" class="btn-rubro" style="padding:12px; background:#f3f4f6; color:#374151; border:none; border-radius:5px; cursor:pointer; font-weight:600;">🎁 Bazar</button>
+                            <button onclick="document.getElementById('venta-rubro').value='Cosméticos'; this.style.background='#881337'; this.style.color='white'; document.querySelectorAll('.btn-rubro').forEach(b => {if(b !== this) {b.style.background='#f3f4f6'; b.style.color='#374151';}});" class="btn-rubro" style="padding:12px; background:#f3f4f6; color:#374151; border:none; border-radius:5px; cursor:pointer; font-weight:600;">💄 Cosméticos</button>
+                            <button onclick="document.getElementById('venta-rubro').value='Servicios'; this.style.background='#881337'; this.style.color='white'; document.querySelectorAll('.btn-rubro').forEach(b => {if(b !== this) {b.style.background='#f3f4f6'; b.style.color='#374151';}});" class="btn-rubro" style="padding:12px; background:#f3f4f6; color:#374151; border:none; border-radius:5px; cursor:pointer; font-weight:600;">📱 Servicios</button>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="venta-rubro" value="">
+
+                    <div style="margin-bottom:20px;">
+                        <label style="display:block; margin-bottom:10px; font-weight:600; color:#374151;">Monto de la Venta ($)</label>
+                        <input type="number" id="venta-monto" placeholder="0.00" step="0.01" min="0.01" style="width:100%; padding:12px; border:2px solid #ccc; border-radius:5px; font-size:16px;">
+                    </div>
+
+                    <button onclick="adm.registrarVentaRapida()" style="width:100%; background:#10b981; color:white; padding:14px; border:none; border-radius:5px; cursor:pointer; font-weight:600; font-size:16px;">✅ Confirmar Venta</button>
+                    <p id="venta-resultado" style="margin-top:15px; text-align:center; font-weight:600; color:#10b981; display:none;"></p>
+                </div>
+            </div>
+
+            <div id="view-reportes" style="display:none;">
+                <h2 style="color:#881337; margin-bottom:20px;">📊 Reportes Financieros</h2>
+                
+                <div id="reportes-resumen" style="margin-bottom:30px;">
+                    <!-- Cargado dinámicamente con cargarReportesGenerales() -->
+                </div>
+
+                <div style="background:white; border-radius:10px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.2); margin-bottom:30px;">
+                    <h3 style="color:#1f2937; margin-top:0;">📅 Consultar Reporte Mensual</h3>
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:15px; align-items:end;">
+                        <div>
+                            <label style="display:block; font-size:12px; color:#6b7280; margin-bottom:5px;">Mes:</label>
+                            <select id="reporte-mes" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;">
+                                <option value="1">Enero</option>
+                                <option value="2" selected>Febrero</option>
+                                <option value="3">Marzo</option>
+                                <option value="4">Abril</option>
+                                <option value="5">Mayo</option>
+                                <option value="6">Junio</option>
+                                <option value="7">Julio</option>
+                                <option value="8">Agosto</option>
+                                <option value="9">Septiembre</option>
+                                <option value="10">Octubre</option>
+                                <option value="11">Noviembre</option>
+                                <option value="12">Diciembre</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:12px; color:#6b7280; margin-bottom:5px;">Año:</label>
+                            <input type="number" id="reporte-anno" value="2026" min="2020" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;">
+                        </div>
+                        <button onclick="adm.cargarReporteMensual()" style="background:#3b82f6; color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-weight:600;">🔄 Cargar Reporte</button>
+                    </div>
+                </div>
+
+                <div id="reportes-mensual" style="margin-bottom:20px;">
+                    <!-- Cargado dinámicamente con cargarReporteMensual() -->
+                </div>
+
+                <div id="botones-exportacion" style="display:none; text-align:center; margin-bottom:30px;">
+                    <button onclick="adm.exportarPDF()" style="background:#ef4444; color:white; padding:12px 30px; border:none; border-radius:5px; cursor:pointer; font-weight:600; margin-right:15px; font-size:14px;">
+                        <i class="fa-solid fa-file-pdf"></i> 📄 Exportar PDF
+                    </button>
+                    <button onclick="adm.exportarExcel()" style="background:#10b981; color:white; padding:12px 30px; border:none; border-radius:5px; cursor:pointer; font-weight:600; font-size:14px;">
+                        <i class="fa-solid fa-file-excel"></i> 📊 Exportar Excel
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="logic_admin.js"></script>
+</body>
+</html>

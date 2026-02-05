@@ -1,0 +1,100 @@
+/* style.css - Diseño Premium "Bazar Luiggi" */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary: #1a202c;      /* Azul Medianoche (Casi negro, muy elegante) */
+    --secondary: #00aae4;    /* Celeste Marca (Para detalles pequeños) */
+    --gold: #c5a059;         /* Dorado para acentos y estrellas */
+    --text-dark: #2d3748;
+    --text-light: #718096;
+    --bg-light: #f7fafc;
+    --white: #ffffff;
+    --shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-light); color: var(--text-dark); }
+a { text-decoration: none; transition: 0.3s; }
+ul { list-style: none; }
+
+/* --- NAVBAR SUPERIOR --- */
+.header { background: var(--white); box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; }
+.container { max-width: 1200px; margin: auto; padding: 0 20px; }
+
+.navbar { display: flex; align-items: center; justify-content: space-between; padding: 15px 0; }
+.logo h2 { color: var(--primary); font-size: 24px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.logo span { color: var(--secondary); }
+
+nav ul li { display: inline-block; margin-left: 25px; }
+nav a { color: var(--text-dark); font-weight: 500; font-size: 14px; text-transform: uppercase; }
+nav a:hover { color: var(--secondary); }
+.nav-icon { font-size: 18px; margin-right: 5px; color: var(--gold); }
+
+/* --- HERO SECTION (Portada) --- */
+.hero { display: flex; align-items: center; padding: 80px 0; gap: 50px; }
+.col-2 { flex: 1; }
+.col-2 h1 { font-size: 48px; line-height: 1.2; margin-bottom: 20px; color: var(--primary); }
+.col-2 p { font-size: 16px; color: var(--text-light); margin-bottom: 30px; line-height: 1.6; }
+.hero-img { width: 100%; border-radius: 20px; box-shadow: var(--shadow); }
+
+.btn { display: inline-block; background: var(--primary); color: var(--white); padding: 12px 30px; border-radius: 50px; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; border: none; cursor: pointer; transition: 0.3s; }
+.btn:hover { background: var(--secondary); transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,170,228,0.3); }
+.btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+.btn-outline:hover { background: var(--primary); color: var(--white); }
+
+/* --- PRODUCTOS --- */
+.section-title { text-align: center; margin: 80px 0 40px; }
+.section-title h2 { font-size: 32px; color: var(--primary); margin-bottom: 10px; }
+.section-title::after { content: ''; display: block; width: 60px; height: 3px; background: var(--gold); margin: 10px auto; }
+
+.filters { text-align: center; margin-bottom: 40px; }
+.filter-btn { background: transparent; border: 1px solid #e2e8f0; padding: 8px 20px; border-radius: 20px; color: var(--text-light); cursor: pointer; margin: 0 5px; transition: 0.3s; }
+.filter-btn:hover, .filter-btn.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+
+.grid-products { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 80px; }
+.card { background: var(--white); border-radius: 15px; padding: 20px; text-align: center; transition: 0.3s; border: 1px solid #f0f0f0; position: relative; overflow: hidden; }
+.card:hover { transform: translateY(-10px); box-shadow: var(--shadow); }
+.card img { width: 100%; height: 200px; object-fit: contain; margin-bottom: 15px; }
+.card h4 { font-size: 16px; font-weight: 600; margin-bottom: 5px; color: var(--primary); }
+.rating { color: var(--gold); font-size: 12px; margin-bottom: 10px; }
+.price { font-size: 18px; font-weight: 700; color: var(--secondary); display: block; margin-bottom: 15px; }
+.stock-tag { position: absolute; top: 15px; right: 15px; background: #e2e8f0; color: #4a5568; font-size: 10px; padding: 4px 8px; border-radius: 4px; font-weight: 600; }
+.stock-low { background: #fed7d7; color: #c53030; }
+
+/* --- CONTACTO & FOOTER --- */
+.contact-section { background: var(--primary); color: var(--white); padding: 60px 0; margin-top: 50px; }
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+.contact-col h3 { font-size: 20px; margin-bottom: 20px; color: var(--gold); }
+.contact-col p { color: #a0aec0; margin-bottom: 10px; font-size: 14px; }
+.social-links a { display: inline-flex; width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 50%; color: var(--white); align-items: center; justify-content: center; margin-right: 10px; font-size: 18px; transition: 0.3s; }
+.social-links a:hover { background: var(--secondary); transform: translateY(-3px); }
+
+/* --- CHECKOUT Y MAPA --- */
+.checkout-container { background: var(--white); padding: 40px; border-radius: 20px; box-shadow: var(--shadow); margin-bottom: 80px; }
+.checkout-flex { display: flex; gap: 40px; flex-wrap: wrap; }
+.map-box { flex: 1; min-width: 300px; height: 400px; border-radius: 15px; overflow: hidden; border: 5px solid #f7fafc; }
+.map-box iframe { width: 100%; height: 100%; border: 0; }
+.form-box { flex: 1; min-width: 300px; }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 13px; color: var(--text-dark); }
+.form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; transition: 0.3s; }
+.form-group input:focus { border-color: var(--secondary); }
+
+/* --- MODAL --- */
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+.modal-content { background: var(--white); padding: 40px; border-radius: 20px; width: 90%; max-width: 400px; text-align: center; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+.close-modal { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #a0aec0; }
+
+/* --- ADMIN --- */
+.admin-body { background: #f1f5f9; }
+.admin-nav { background: #881337; } /* Rojo vino profesional para admin */
+.admin-table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; margin-top: 20px; }
+.admin-table th { background: #881337; color: white; padding: 15px; text-align: left; font-size: 14px; }
+.admin-table td { padding: 15px; border-bottom: 1px solid #eee; color: #555; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero { flex-direction: column-reverse; text-align: center; }
+    .navbar { flex-direction: column; gap: 15px; }
+    nav ul li { margin: 0 10px; }
+}
